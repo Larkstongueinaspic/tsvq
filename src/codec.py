@@ -43,13 +43,21 @@ def read_images(file, start, stop):
     return records[start:stop, 1:].reshape(-1, 3, 32, 32).transpose(0, 2, 3, 1).copy()
 
 
-def image_rdd(sc, file, n, parts, size):
+def read_stl(file, start, stop):
+    """STL-10 raw binary, three column-major 96 x 96 planes, no label byte."""
+    images = np.memmap(file, dtype=np.uint8, mode="r").reshape(-1, 3, 96, 96)
+    if not 0 <= start < stop <= len(images):
+        raise ValueError("invalid image range")
+    return images[start:stop].transpose(0, 3, 2, 1).copy()
+
+
+def image_rdd(sc, file, n, parts, size, reader=read_images):
     path = str(Path(file).resolve())
     spans = [(i, min(i + 64, n)) for i in range(0, n, 64)]
 
     def load(span):
         a, b = span
-        yield from batches(read_images(path, a, b), size, a)
+        yield from batches(reader(path, a, b), size, a)
 
     return sc.parallelize(spans, parts).flatMap(load)
 

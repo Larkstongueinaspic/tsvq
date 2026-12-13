@@ -23,16 +23,16 @@ ROUNDS = 5
 N_TRAIN = 2048
 N_TEST = 1024
 SCALE = 8192
+STL_TRAIN = Path("data/stl10_binary/unlabeled_X.bin")
+STL_TEST = STL_TRAIN.with_name("test_X.bin")
+STL_N_TEST = 256
 
 
-def initial(n, k):
+def initial(n, k, file=TRAIN, reader=codec.read_images, per=64):
     # Draw block IDs globally but read only their source images on the driver.
-    ids = np.random.default_rng(SEED).choice(n * 64, k, replace=False)
+    ids = np.random.default_rng(SEED).choice(n * per, k, replace=False)
     return np.array(
-        [
-            codec.cut(codec.read_images(TRAIN, i // 64, i // 64 + 1))[i % 64]
-            for i in ids
-        ],
+        [codec.cut(reader(file, i // per, i // per + 1))[i % per] for i in ids],
         dtype=float,
     )
 
@@ -144,8 +144,7 @@ def panel(path, original, decoded):
     canvas.save(path)
 
 
-def evaluate(out, timing, k, flat, levels):
-    rgb = codec.read_images(TEST, 0, N_TEST)
+def evaluate(out, timing, k, flat, levels, rgb):
     data = list(codec.batches(rgb))
     x = codec.cut(rgb)
     leaves = levels[-1]
@@ -188,12 +187,21 @@ def evaluate(out, timing, k, flat, levels):
     return results
 
 
-def models(sc, timing, out):
-    base = materialize(codec.image_rdd(sc, TRAIN, N_TRAIN, 8, BATCH))
+def models(sc, timing, out, suite):
+    if suite == "stl":
+        file, reader, per = STL_TRAIN, codec.read_stl, 576
+        rgb = reader(STL_TEST, 0, STL_N_TEST)
+        sizes, parts = (256,), 16
+    else:
+        file, reader, per = TRAIN, codec.read_images, 64
+        rgb = reader(TEST, 0, N_TEST)
+        sizes = (1024,) if suite == "large-k" else (64, 256)
+        parts = 8
+    base = materialize(codec.image_rdd(sc, file, N_TRAIN, parts, BATCH, reader))
     results = {}
-    n = N_TRAIN * 64
-    for k in (64, 256):
-        init = initial(N_TRAIN, k)
+    n = N_TRAIN * per
+    for k in sizes:
+        init = initial(N_TRAIN, k, file, reader, per)
 
         def train(tree):
             with Spark(base) as engine:
@@ -210,7 +218,9 @@ def models(sc, timing, out):
         levels = [c.astype("f4") for c in levels]
         np.savez(out / f"models-{k}.npz", *levels, flat=flat)
         results[k] = dict(
-            flat=log_flat, tree=log_tree, quality=evaluate(out, timing, k, flat, levels)
+            flat=log_flat,
+            tree=log_tree,
+            quality=evaluate(out, timing, k, flat, levels, rgb),
         )
     base.unpersist(blocking=True)
     return results
@@ -218,12 +228,13 @@ def models(sc, timing, out):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("suite", choices=["micro", "models", "scale"])
-    parser.add_argument("--cores", type=int, choices=[1, 2, 4, 8], default=4)
+    parser.add_argument("suite", choices=["micro", "models", "scale", "stl", "large-k"])
+    parser.add_argument("--cores", type=int, choices=[1, 2, 4, 8, 16], default=4)
     parser.add_argument("--root", type=Path, required=True)
     args = parser.parse_args()
-    if args.suite != "scale" and args.cores != 4:
-        parser.error("micro and models use local[4]")
+    expected = 16 if args.suite == "stl" else 4
+    if args.suite != "scale" and args.cores != expected:
+        parser.error(f"{args.suite} uses local[{expected}]")
     if subprocess.check_output(["git", "status", "--porcelain"]):
         parser.error("commit or isolate edits before measurement")
     out = args.root / f"{args.suite}-{args.cores}"
@@ -245,7 +256,7 @@ def main():
         elif args.suite == "scale":
             result = scaling(sc, timing)
         else:
-            result = models(sc, timing, out)
+            result = models(sc, timing, out, args.suite)
     timing.add_events(out / "events")
     report = dict(meta=meta, result=result, timing=dict(timing.summarize()))
     (out / "report.json").write_text(

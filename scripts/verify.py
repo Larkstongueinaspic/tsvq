@@ -11,11 +11,17 @@ import numpy as np
 
 def check_stream(directory, k, mode, metrics, rgb, blocks, levels):
     stream = (directory / f"{mode}-{k}.bin").read_bytes()
-    assert struct.unpack_from("<4sIHHI", stream) == (b"VQ01", 1024, 32, 32, k)
-    assert len(stream) == metrics["stream"] == 16 + k * 192 + 65536
+    n, _, h, w = rgb.shape
+    assert struct.unpack_from("<4sIHHI", stream) == (b"VQ01", n, h, w, k)
+    index_type = np.dtype("u1" if k <= 256 else "<u2")
+    assert (
+        len(stream)
+        == metrics["stream"]
+        == 16 + k * 192 + len(blocks) * index_type.itemsize
+    )
     assert metrics["ratio"] == rgb.nbytes / len(stream)
     centers = np.frombuffer(stream, "<f4", 48 * k, 16).reshape(k, 48).astype(float)
-    ids = np.frombuffer(stream, "u1", offset=16 + 192 * k)
+    ids = np.frombuffer(stream, index_type, offset=16 + 192 * k)
     if mode != "flat":
         np.testing.assert_array_equal(centers, levels[-1])
     else:
@@ -47,6 +53,14 @@ def main(root):
     reports = {
         p.parent.name: json.loads(p.read_text()) for p in root.glob("*/report.json")
     }
+    if not reports:
+        raise ValueError("no reports found")
+    if set(reports) <= {"large-k-4", "stl-16"}:
+        for name, report in reports.items():
+            check_timings(report)
+            check_models(root / name, report)
+        print("All extended model checks passed.")
+        return
     assert set(reports) == {
         "micro-4",
         "models-4",
@@ -57,17 +71,7 @@ def main(root):
     }
     assert len({r["meta"]["commit"] for r in reports.values()}) == 1
     for report in reports.values():
-        for key, row in report["timing"].items():
-            trials = row["trials"]
-            assert len(trials) == 3 and row["seconds"] == median(
-                t["seconds"] for t in trials
-            )
-            assert all(t["seconds"] > 0 for t in trials)
-            if key.startswith("spark"):
-                assert all(
-                    t["workers"] > 0 and t["jobs"] > 0 and t["tasks"] >= t["jobs"]
-                    for t in trials
-                )
+        check_timings(report)
     for name in ("batch", "layer"):
         stats = reports["micro-4"]["result"][name]
         assert (
@@ -95,28 +99,61 @@ def main(root):
             "efficiency",
             base / elapsed / p,
         )
-    records = np.fromfile(
-        "data/cifar-10-batches-bin/test_batch.bin", "u1", count=1024 * 3073
-    )
-    rgb = records.reshape(1024, 3073)[:, 1:].reshape(1024, 3, 32, 32)
+    check_models(root / "models-4", reports["models-4"])
+    print("All artifact checks passed.")
+
+
+def check_timings(report):
+    for key, row in report["timing"].items():
+        trials = row["trials"]
+        assert len(trials) == 3 and row["seconds"] == median(
+            t["seconds"] for t in trials
+        )
+        assert all(t["seconds"] > 0 for t in trials)
+        if key.startswith("spark"):
+            assert all(
+                t["workers"] > 0 and t["jobs"] > 0 and t["tasks"] >= t["jobs"]
+                for t in trials
+            )
+
+
+def check_models(directory, report):
+    if directory.name == "stl-16":
+        side = 96
+        records = np.fromfile(
+            "data/stl10_binary/test_X.bin", "u1", count=256 * 3 * 96 * 96
+        )
+        # Reconstruct each plane using a Fortran-order view.
+        rgb = np.stack(
+            [plane.reshape(96, 96, order="F") for plane in records.reshape(-1, 96 * 96)]
+        ).reshape(256, 3, 96, 96)
+        sizes = (256,)
+    else:
+        side = 32
+        records = np.fromfile(
+            "data/cifar-10-batches-bin/test_batch.bin", "u1", count=1024 * 3073
+        )
+        rgb = records.reshape(1024, 3073)[:, 1:].reshape(1024, 3, 32, 32)
+        sizes = (1024,) if directory.name == "large-k-4" else (64, 256)
     blocks = (
         np.stack(
             [
                 rgb[:, :, i : i + 4, j : j + 4].transpose(0, 2, 3, 1)
-                for i in range(0, 32, 4)
-                for j in range(0, 32, 4)
+                for i in range(0, side, 4)
+                for j in range(0, side, 4)
             ],
             axis=1,
         )
         .reshape(-1, 48)
         .astype(float)
     )
-    directory = root / "models-4"
-    for k in (64, 256):
-        model = reports["models-4"]["result"][str(k)]
+    for k in sizes:
+        model = report["result"][str(k)]
         assert len(model["tree"]) == k.bit_length() - 1
         for trace in [model["flat"]] + [layer["iterations"] for layer in model["tree"]]:
-            assert len(trace) == 5 and all(r["count"] == 131072 for r in trace)
+            assert len(trace) == 5 and all(
+                r["count"] == 2048 * (side // 4) ** 2 for r in trace
+            )
             assert all(a["sse"] + 1e-6 >= b["sse"] for a, b in zip(trace, trace[1:]))
         quality = model["quality"]
         assert quality["full"]["sse"] <= quality["greedy"]["sse"] + 1e-6
@@ -126,7 +163,6 @@ def main(root):
             ]
         for mode in ("flat", "full", "greedy"):
             check_stream(directory, k, mode, quality[mode], rgb, blocks, levels)
-    print("All artifact checks passed.")
 
 
 if __name__ == "__main__":
