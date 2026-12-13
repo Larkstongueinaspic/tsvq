@@ -1,0 +1,22 @@
+test_bytes (test_cpu.TestCPU.test_bytes) ... ok
+test_duplicate_empty (test_cpu.TestCPU.test_duplicate_empty) ... ok
+test_near_constant_and_tie (test_cpu.TestCPU.test_near_constant_and_tie) ... ok
+test_reference (test_cpu.TestCPU.test_reference) ... ok
+test_roundtrip (test_cpu.TestCPU.test_roundtrip) ... ok
+test_routes (test_cpu.TestCPU.test_routes) ... ok
+test_synthetic (test_spark.TestSpark.test_synthetic) ... seed=42, K=4, blocks=256, rounds=4, full=63029159.94621656, greedy=63085442.96499136
+parts=2 workers=2 first_max=0.0 flat_max=0.0 tree_max=0.0 sse_max=7.450580596923828e-09
+parts=4 workers=2 first_max=0.0 flat_max=0.0 tree_max=0.0 sse_max=0.0
+Ran 7 tests in 13.013s
+OK
+cores 1 seconds 2.9073909763246775 speedup 1.0 efficiency 1.0
+cores 2 seconds 1.5827500633895397 speedup 1.836923620207193 efficiency 0.9184618101035965
+cores 4 seconds 0.9764950927346945 speedup 2.9773738731061816 efficiency 0.7443434682765454
+cores 8 seconds 0.5977741368114948 speedup 4.863694825996644 efficiency 0.6079618532495805
+64 flat verified 65536 blocks and search paths
+64 full verified 65536 blocks and search paths
+64 greedy verified 65536 blocks and search paths
+256 flat verified 65536 blocks and search paths
+256 full verified 65536 blocks and search paths
+256 greedy verified 65536 blocks and search paths
+All artifact checks passed.

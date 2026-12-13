@@ -1,0 +1,1014 @@
+{
+  "meta": {
+    "commit": "0f4de26aecc33570e2fbd3b0a89f6cc872b59c0f",
+    "python": "3.11.17",
+    "spark": "3.5.7",
+    "numpy": "2.4.6",
+    "java": "openjdk 21.0.13.1 2026-11-17",
+    "cpu": "x86_64",
+    "cores": 4,
+    "seed": 42
+  },
+  "result": {
+    "64": {
+      "flat": [
+        {
+          "count": 131072,
+          "sse": 5262648919.0,
+          "empty": 0,
+          "shift": 108.8993710691824
+        },
+        {
+          "count": 131072,
+          "sse": 4138619752.0886116,
+          "empty": 0,
+          "shift": 26.674533230811697
+        },
+        {
+          "count": 131072,
+          "sse": 3921851761.371719,
+          "empty": 0,
+          "shift": 12.335380985799823
+        },
+        {
+          "count": 131072,
+          "sse": 3834766710.5496917,
+          "empty": 0,
+          "shift": 9.460010140905212
+        },
+        {
+          "count": 131072,
+          "sse": 3784010290.038176,
+          "empty": 0,
+          "shift": 8.162514671361492
+        }
+      ],
+      "tree": [
+        {
+          "degenerate": [],
+          "iterations": [
+            {
+              "count": 131072,
+              "sse": 25103268281.619713,
+              "empty": 0,
+              "shift": 58.906636154187765
+            },
+            {
+              "count": 131072,
+              "sse": 13607538198.782318,
+              "empty": 0,
+              "shift": 18.316514614400518
+            },
+            {
+              "count": 131072,
+              "sse": 12979855359.305752,
+              "empty": 0,
+              "shift": 2.2619696102683804
+            },
+            {
+              "count": 131072,
+              "sse": 12970072377.155994,
+              "empty": 0,
+              "shift": 0.6362849226779019
+            },
+            {
+              "count": 131072,
+              "sse": 12967793502.981876,
+              "empty": 0,
+              "shift": 0.41288426013983326
+            }
+          ]
+        },
+        {
+          "degenerate": [],
+          "iterations": [
+            {
+              "count": 131072,
+              "sse": 12769950627.634035,
+              "empty": 0,
+              "shift": 41.28700435940266
+            },
+            {
+              "count": 131072,
+              "sse": 9391385984.850857,
+              "empty": 0,
+              "shift": 17.844801092983175
+            },
+            {
+              "count": 131072,
+              "sse": 8625237869.092106,
+              "empty": 0,
+              "shift": 7.627908814481714
+            },
+            {
+              "count": 131072,
+              "sse": 8549275397.778732,
+              "empty": 0,
+              "shift": 2.8715480031777076
+            },
+            {
+              "count": 131072,
+              "sse": 8534606090.717806,
+              "empty": 0,
+              "shift": 1.2950900385811508
+            }
+          ]
+        },
+        {
+          "degenerate": [],
+          "iterations": [
+            {
+              "count": 131072,
+              "sse": 8398750929.762991,
+              "empty": 0,
+              "shift": 31.18009476801157
+            },
+            {
+              "count": 131072,
+              "sse": 7336903166.238588,
+              "empty": 0,
+              "shift": 12.30458844328379
+            },
+            {
+              "count": 131072,
+              "sse": 7123148817.805653,
+              "empty": 0,
+              "shift": 9.877486510938638
+            },
+            {
+              "count": 131072,
+              "sse": 7067515630.655908,
+              "empty": 0,
+              "shift": 4.045569537478528
+            },
+            {
+              "count": 131072,
+              "sse": 7054337602.678643,
+              "empty": 0,
+              "shift": 1.7105150932928055
+            }
+          ]
+        },
+        {
+          "degenerate": [],
+          "iterations": [
+            {
+              "count": 131072,
+              "sse": 6930072759.776747,
+              "empty": 0,
+              "shift": 34.983746194753536
+            },
+            {
+              "count": 131072,
+              "sse": 6120512143.30198,
+              "empty": 0,
+              "shift": 9.215856787942187
+            },
+            {
+              "count": 131072,
+              "sse": 6038071332.510543,
+              "empty": 0,
+              "shift": 5.613219111468759
+            },
+            {
+              "count": 131072,
+              "sse": 6012831608.753559,
+              "empty": 0,
+              "shift": 3.7988825459826003
+            },
+            {
+              "count": 131072,
+              "sse": 6001482697.807418,
+              "empty": 0,
+              "shift": 2.484866001882608
+            }
+          ]
+        },
+        {
+          "degenerate": [],
+          "iterations": [
+            {
+              "count": 131072,
+              "sse": 5887885812.944688,
+              "empty": 0,
+              "shift": 33.38156262811893
+            },
+            {
+              "count": 131072,
+              "sse": 5151846092.790456,
+              "empty": 0,
+              "shift": 10.10600580887143
+            },
+            {
+              "count": 131072,
+              "sse": 5064487750.125992,
+              "empty": 0,
+              "shift": 5.370190298134872
+            },
+            {
+              "count": 131072,
+              "sse": 5039076506.011082,
+              "empty": 0,
+              "shift": 4.607934709345329
+            },
+            {
+              "count": 131072,
+              "sse": 5026889922.099051,
+              "empty": 0,
+              "shift": 3.717269155189797
+            }
+          ]
+        },
+        {
+          "degenerate": [],
+          "iterations": [
+            {
+              "count": 131072,
+              "sse": 4927423121.420961,
+              "empty": 0,
+              "shift": 40.21114117268428
+            },
+            {
+              "count": 131072,
+              "sse": 4331472173.1804285,
+              "empty": 0,
+              "shift": 15.219074672482748
+            },
+            {
+              "count": 131072,
+              "sse": 4238806708.0090904,
+              "empty": 0,
+              "shift": 7.926509493802939
+            },
+            {
+              "count": 131072,
+              "sse": 4215228701.3577785,
+              "empty": 0,
+              "shift": 7.10041268280645
+            },
+            {
+              "count": 131072,
+              "sse": 4204114319.735708,
+              "empty": 0,
+              "shift": 4.162633355025093
+            }
+          ]
+        }
+      ],
+      "quality": {
+        "flat": {
+          "sse": 1844382823.2900562,
+          "mse": 586.4437710444132,
+          "psnr": 20.448539831133843,
+          "distances": 64,
+          "index": 65536,
+          "book": 12288,
+          "header": 16,
+          "stream": 77840,
+          "ratio": 40.41274409044193,
+          "internal": 0
+        },
+        "full": {
+          "sse": 1925642156.9539995,
+          "mse": 612.1640246709188,
+          "psnr": 20.26212557243288,
+          "distances": 64,
+          "index": 65536,
+          "book": 12288,
+          "header": 16,
+          "stream": 77840,
+          "ratio": 40.41274409044193,
+          "internal": 0
+        },
+        "greedy": {
+          "sse": 2064457285.3366961,
+          "mse": 656.3646014531454,
+          "psnr": 19.959352098886097,
+          "distances": 12,
+          "index": 65536,
+          "book": 12288,
+          "header": 16,
+          "stream": 77840,
+          "ratio": 40.41274409044193,
+          "internal": 11904
+        }
+      }
+    },
+    "256": {
+      "flat": [
+        {
+          "count": 131072,
+          "sse": 3769145696.0,
+          "empty": 0,
+          "shift": 124.73584905660377
+        },
+        {
+          "count": 131072,
+          "sse": 2981074897.4335885,
+          "empty": 0,
+          "shift": 42.44327731092436
+        },
+        {
+          "count": 131072,
+          "sse": 2846466874.9193563,
+          "empty": 0,
+          "shift": 40.52380952380952
+        },
+        {
+          "count": 131072,
+          "sse": 2790735324.93809,
+          "empty": 0,
+          "shift": 18.63652024117141
+        },
+        {
+          "count": 131072,
+          "sse": 2760372764.9253917,
+          "empty": 0,
+          "shift": 13.144702842377257
+        }
+      ],
+      "tree": [
+        {
+          "degenerate": [],
+          "iterations": [
+            {
+              "count": 131072,
+              "sse": 25103268281.619713,
+              "empty": 0,
+              "shift": 58.906636154187765
+            },
+            {
+              "count": 131072,
+              "sse": 13607538198.782318,
+              "empty": 0,
+              "shift": 18.316514614400518
+            },
+            {
+              "count": 131072,
+              "sse": 12979855359.305752,
+              "empty": 0,
+              "shift": 2.2619696102683804
+            },
+            {
+              "count": 131072,
+              "sse": 12970072377.155994,
+              "empty": 0,
+              "shift": 0.6362849226779019
+            },
+            {
+              "count": 131072,
+              "sse": 12967793502.981876,
+              "empty": 0,
+              "shift": 0.41288426013983326
+            }
+          ]
+        },
+        {
+          "degenerate": [],
+          "iterations": [
+            {
+              "count": 131072,
+              "sse": 12769950627.634035,
+              "empty": 0,
+              "shift": 41.28700435940266
+            },
+            {
+              "count": 131072,
+              "sse": 9391385984.850857,
+              "empty": 0,
+              "shift": 17.844801092983175
+            },
+            {
+              "count": 131072,
+              "sse": 8625237869.092106,
+              "empty": 0,
+              "shift": 7.627908814481714
+            },
+            {
+              "count": 131072,
+              "sse": 8549275397.778732,
+              "empty": 0,
+              "shift": 2.8715480031777076
+            },
+            {
+              "count": 131072,
+              "sse": 8534606090.717806,
+              "empty": 0,
+              "shift": 1.2950900385811508
+            }
+          ]
+        },
+        {
+          "degenerate": [],
+          "iterations": [
+            {
+              "count": 131072,
+              "sse": 8398750929.762991,
+              "empty": 0,
+              "shift": 31.18009476801157
+            },
+            {
+              "count": 131072,
+              "sse": 7336903166.238588,
+              "empty": 0,
+              "shift": 12.30458844328379
+            },
+            {
+              "count": 131072,
+              "sse": 7123148817.805653,
+              "empty": 0,
+              "shift": 9.877486510938638
+            },
+            {
+              "count": 131072,
+              "sse": 7067515630.655908,
+              "empty": 0,
+              "shift": 4.045569537478528
+            },
+            {
+              "count": 131072,
+              "sse": 7054337602.678643,
+              "empty": 0,
+              "shift": 1.7105150932928055
+            }
+          ]
+        },
+        {
+          "degenerate": [],
+          "iterations": [
+            {
+              "count": 131072,
+              "sse": 6930072759.776747,
+              "empty": 0,
+              "shift": 34.983746194753536
+            },
+            {
+              "count": 131072,
+              "sse": 6120512143.30198,
+              "empty": 0,
+              "shift": 9.215856787942187
+            },
+            {
+              "count": 131072,
+              "sse": 6038071332.510543,
+              "empty": 0,
+              "shift": 5.613219111468759
+            },
+            {
+              "count": 131072,
+              "sse": 6012831608.753559,
+              "empty": 0,
+              "shift": 3.7988825459826003
+            },
+            {
+              "count": 131072,
+              "sse": 6001482697.807418,
+              "empty": 0,
+              "shift": 2.484866001882608
+            }
+          ]
+        },
+        {
+          "degenerate": [],
+          "iterations": [
+            {
+              "count": 131072,
+              "sse": 5887885812.944688,
+              "empty": 0,
+              "shift": 33.38156262811893
+            },
+            {
+              "count": 131072,
+              "sse": 5151846092.790456,
+              "empty": 0,
+              "shift": 10.10600580887143
+            },
+            {
+              "count": 131072,
+              "sse": 5064487750.125992,
+              "empty": 0,
+              "shift": 5.370190298134872
+            },
+            {
+              "count": 131072,
+              "sse": 5039076506.011082,
+              "empty": 0,
+              "shift": 4.607934709345329
+            },
+            {
+              "count": 131072,
+              "sse": 5026889922.099051,
+              "empty": 0,
+              "shift": 3.717269155189797
+            }
+          ]
+        },
+        {
+          "degenerate": [],
+          "iterations": [
+            {
+              "count": 131072,
+              "sse": 4927423121.420961,
+              "empty": 0,
+              "shift": 40.21114117268428
+            },
+            {
+              "count": 131072,
+              "sse": 4331472173.1804285,
+              "empty": 0,
+              "shift": 15.219074672482748
+            },
+            {
+              "count": 131072,
+              "sse": 4238806708.0090904,
+              "empty": 0,
+              "shift": 7.926509493802939
+            },
+            {
+              "count": 131072,
+              "sse": 4215228701.3577785,
+              "empty": 0,
+              "shift": 7.10041268280645
+            },
+            {
+              "count": 131072,
+              "sse": 4204114319.735708,
+              "empty": 0,
+              "shift": 4.162633355025093
+            }
+          ]
+        },
+        {
+          "degenerate": [],
+          "iterations": [
+            {
+              "count": 131072,
+              "sse": 4117741719.1894455,
+              "empty": 0,
+              "shift": 40.819008704254614
+            },
+            {
+              "count": 131072,
+              "sse": 3699681542.504116,
+              "empty": 0,
+              "shift": 16.376098753492386
+            },
+            {
+              "count": 131072,
+              "sse": 3614559120.546368,
+              "empty": 0,
+              "shift": 12.065184104994529
+            },
+            {
+              "count": 131072,
+              "sse": 3584014623.101621,
+              "empty": 0,
+              "shift": 8.698135198135219
+            },
+            {
+              "count": 131072,
+              "sse": 3568671799.470067,
+              "empty": 0,
+              "shift": 7.475959028530426
+            }
+          ]
+        },
+        {
+          "degenerate": [],
+          "iterations": [
+            {
+              "count": 131072,
+              "sse": 3490697194.850919,
+              "empty": 0,
+              "shift": 39.77749755620724
+            },
+            {
+              "count": 131072,
+              "sse": 3170907399.7557044,
+              "empty": 0,
+              "shift": 15.450716620568272
+            },
+            {
+              "count": 131072,
+              "sse": 3107783815.342717,
+              "empty": 0,
+              "shift": 9.97427330437688
+            },
+            {
+              "count": 131072,
+              "sse": 3087327845.454001,
+              "empty": 0,
+              "shift": 10.384207761710535
+            },
+            {
+              "count": 131072,
+              "sse": 3076623663.398581,
+              "empty": 0,
+              "shift": 6.8116063919259915
+            }
+          ]
+        }
+      ],
+      "quality": {
+        "flat": {
+          "sse": 1359589328.3661494,
+          "mse": 432.2833563486735,
+          "psnr": 21.773118460954844,
+          "distances": 256,
+          "index": 65536,
+          "book": 49152,
+          "header": 16,
+          "stream": 114704,
+          "ratio": 27.424745431719906,
+          "internal": 0
+        },
+        "full": {
+          "sse": 1425513965.3739188,
+          "mse": 453.26578108469647,
+          "psnr": 21.56727427264862,
+          "distances": 256,
+          "index": 65536,
+          "book": 49152,
+          "header": 16,
+          "stream": 114704,
+          "ratio": 27.424745431719906,
+          "internal": 0
+        },
+        "greedy": {
+          "sse": 1518087080.9156718,
+          "mse": 482.6947587331136,
+          "psnr": 21.29407777743532,
+          "distances": 16,
+          "index": 65536,
+          "book": 49152,
+          "header": 16,
+          "stream": 114704,
+          "ratio": 27.424745431719906,
+          "internal": 48768
+        }
+      }
+    }
+  },
+  "timing": {
+    "spark-flat-64": {
+      "seconds": 2.0809934120625257,
+      "blocks_per_s": 62985.302711790515,
+      "trials": [
+        {
+          "group": "spark-flat-64-1",
+          "seconds": 2.0809934120625257,
+          "blocks": 131072,
+          "workers": 4,
+          "jobs": 5,
+          "tasks": 50,
+          "shuffle_written": 615514,
+          "shuffle_read": 615514
+        },
+        {
+          "group": "spark-flat-64-2",
+          "seconds": 2.2357427291572094,
+          "blocks": 131072,
+          "workers": 4,
+          "jobs": 5,
+          "tasks": 50,
+          "shuffle_written": 615514,
+          "shuffle_read": 615514
+        },
+        {
+          "group": "spark-flat-64-3",
+          "seconds": 2.0495661199092865,
+          "blocks": 131072,
+          "workers": 4,
+          "jobs": 5,
+          "tasks": 50,
+          "shuffle_written": 615514,
+          "shuffle_read": 615514
+        }
+      ]
+    },
+    "spark-tree-64": {
+      "seconds": 15.952731065452099,
+      "blocks_per_s": 8216.273405614855,
+      "trials": [
+        {
+          "group": "spark-tree-64-1",
+          "seconds": 16.423917800188065,
+          "blocks": 131072,
+          "workers": 4,
+          "jobs": 41,
+          "tasks": 400,
+          "shuffle_written": 1571673,
+          "shuffle_read": 1571673
+        },
+        {
+          "group": "spark-tree-64-2",
+          "seconds": 15.952731065452099,
+          "blocks": 131072,
+          "workers": 4,
+          "jobs": 41,
+          "tasks": 400,
+          "shuffle_written": 1571673,
+          "shuffle_read": 1571673
+        },
+        {
+          "group": "spark-tree-64-3",
+          "seconds": 15.65428295917809,
+          "blocks": 131072,
+          "workers": 4,
+          "jobs": 41,
+          "tasks": 400,
+          "shuffle_written": 1571673,
+          "shuffle_read": 1571673
+        }
+      ]
+    },
+    "flat-64": {
+      "seconds": 0.024929163977503777,
+      "blocks_per_s": 2628888.80105005,
+      "trials": [
+        {
+          "group": "flat-64-1",
+          "seconds": 0.027424408122897148,
+          "blocks": 65536,
+          "workers": 1,
+          "jobs": 0,
+          "tasks": 0,
+          "shuffle_written": 0,
+          "shuffle_read": 0
+        },
+        {
+          "group": "flat-64-2",
+          "seconds": 0.024929163977503777,
+          "blocks": 65536,
+          "workers": 1,
+          "jobs": 0,
+          "tasks": 0,
+          "shuffle_written": 0,
+          "shuffle_read": 0
+        },
+        {
+          "group": "flat-64-3",
+          "seconds": 0.023603763431310654,
+          "blocks": 65536,
+          "workers": 1,
+          "jobs": 0,
+          "tasks": 0,
+          "shuffle_written": 0,
+          "shuffle_read": 0
+        }
+      ]
+    },
+    "full-64": {
+      "seconds": 0.02471374347805977,
+      "blocks_per_s": 2651803.845831013,
+      "trials": [
+        {
+          "group": "full-64-1",
+          "seconds": 0.024078985676169395,
+          "blocks": 65536,
+          "workers": 1,
+          "jobs": 0,
+          "tasks": 0,
+          "shuffle_written": 0,
+          "shuffle_read": 0
+        },
+        {
+          "group": "full-64-2",
+          "seconds": 0.025095677003264427,
+          "blocks": 65536,
+          "workers": 1,
+          "jobs": 0,
+          "tasks": 0,
+          "shuffle_written": 0,
+          "shuffle_read": 0
+        },
+        {
+          "group": "full-64-3",
+          "seconds": 0.02471374347805977,
+          "blocks": 65536,
+          "workers": 1,
+          "jobs": 0,
+          "tasks": 0,
+          "shuffle_written": 0,
+          "shuffle_read": 0
+        }
+      ]
+    },
+    "greedy-64": {
+      "seconds": 0.08677349798381329,
+      "blocks_per_s": 755253.6376051715,
+      "trials": [
+        {
+          "group": "greedy-64-1",
+          "seconds": 0.08634597435593605,
+          "blocks": 65536,
+          "workers": 1,
+          "jobs": 0,
+          "tasks": 0,
+          "shuffle_written": 0,
+          "shuffle_read": 0
+        },
+        {
+          "group": "greedy-64-2",
+          "seconds": 0.08677349798381329,
+          "blocks": 65536,
+          "workers": 1,
+          "jobs": 0,
+          "tasks": 0,
+          "shuffle_written": 0,
+          "shuffle_read": 0
+        },
+        {
+          "group": "greedy-64-3",
+          "seconds": 0.08692370913922787,
+          "blocks": 65536,
+          "workers": 1,
+          "jobs": 0,
+          "tasks": 0,
+          "shuffle_written": 0,
+          "shuffle_read": 0
+        }
+      ]
+    },
+    "spark-flat-256": {
+      "seconds": 2.1492793951183558,
+      "blocks_per_s": 60984.16069018433,
+      "trials": [
+        {
+          "group": "spark-flat-256-1",
+          "seconds": 2.1492793951183558,
+          "blocks": 131072,
+          "workers": 4,
+          "jobs": 5,
+          "tasks": 50,
+          "shuffle_written": 2154991,
+          "shuffle_read": 2154991
+        },
+        {
+          "group": "spark-flat-256-2",
+          "seconds": 2.09553244151175,
+          "blocks": 131072,
+          "workers": 4,
+          "jobs": 5,
+          "tasks": 50,
+          "shuffle_written": 2154991,
+          "shuffle_read": 2154991
+        },
+        {
+          "group": "spark-flat-256-3",
+          "seconds": 2.249380337074399,
+          "blocks": 131072,
+          "workers": 4,
+          "jobs": 5,
+          "tasks": 50,
+          "shuffle_written": 2154991,
+          "shuffle_read": 2154991
+        }
+      ]
+    },
+    "spark-tree-256": {
+      "seconds": 21.260036151856184,
+      "blocks_per_s": 6165.182366755114,
+      "trials": [
+        {
+          "group": "spark-tree-256-1",
+          "seconds": 21.260036151856184,
+          "blocks": 131072,
+          "workers": 4,
+          "jobs": 55,
+          "tasks": 536,
+          "shuffle_written": 5628133,
+          "shuffle_read": 5628133
+        },
+        {
+          "group": "spark-tree-256-2",
+          "seconds": 21.41948510147631,
+          "blocks": 131072,
+          "workers": 4,
+          "jobs": 55,
+          "tasks": 536,
+          "shuffle_written": 5628133,
+          "shuffle_read": 5628133
+        },
+        {
+          "group": "spark-tree-256-3",
+          "seconds": 21.09838566929102,
+          "blocks": 131072,
+          "workers": 4,
+          "jobs": 55,
+          "tasks": 536,
+          "shuffle_written": 5628133,
+          "shuffle_read": 5628133
+        }
+      ]
+    },
+    "flat-256": {
+      "seconds": 0.0757528580725193,
+      "blocks_per_s": 865129.0745658922,
+      "trials": [
+        {
+          "group": "flat-256-1",
+          "seconds": 0.07589001581072807,
+          "blocks": 65536,
+          "workers": 1,
+          "jobs": 0,
+          "tasks": 0,
+          "shuffle_written": 0,
+          "shuffle_read": 0
+        },
+        {
+          "group": "flat-256-2",
+          "seconds": 0.0757528580725193,
+          "blocks": 65536,
+          "workers": 1,
+          "jobs": 0,
+          "tasks": 0,
+          "shuffle_written": 0,
+          "shuffle_read": 0
+        },
+        {
+          "group": "flat-256-3",
+          "seconds": 0.07574844174087048,
+          "blocks": 65536,
+          "workers": 1,
+          "jobs": 0,
+          "tasks": 0,
+          "shuffle_written": 0,
+          "shuffle_read": 0
+        }
+      ]
+    },
+    "full-256": {
+      "seconds": 0.07622978836297989,
+      "blocks_per_s": 859716.4101773474,
+      "trials": [
+        {
+          "group": "full-256-1",
+          "seconds": 0.0763987135142088,
+          "blocks": 65536,
+          "workers": 1,
+          "jobs": 0,
+          "tasks": 0,
+          "shuffle_written": 0,
+          "shuffle_read": 0
+        },
+        {
+          "group": "full-256-2",
+          "seconds": 0.07622978836297989,
+          "blocks": 65536,
+          "workers": 1,
+          "jobs": 0,
+          "tasks": 0,
+          "shuffle_written": 0,
+          "shuffle_read": 0
+        },
+        {
+          "group": "full-256-3",
+          "seconds": 0.0760577954351902,
+          "blocks": 65536,
+          "workers": 1,
+          "jobs": 0,
+          "tasks": 0,
+          "shuffle_written": 0,
+          "shuffle_read": 0
+        }
+      ]
+    },
+    "greedy-256": {
+      "seconds": 0.1155401561409235,
+      "blocks_per_s": 567214.050845372,
+      "trials": [
+        {
+          "group": "greedy-256-1",
+          "seconds": 0.11576751992106438,
+          "blocks": 65536,
+          "workers": 1,
+          "jobs": 0,
+          "tasks": 0,
+          "shuffle_written": 0,
+          "shuffle_read": 0
+        },
+        {
+          "group": "greedy-256-2",
+          "seconds": 0.11458216048777103,
+          "blocks": 65536,
+          "workers": 1,
+          "jobs": 0,
+          "tasks": 0,
+          "shuffle_written": 0,
+          "shuffle_read": 0
+        },
+        {
+          "group": "greedy-256-3",
+          "seconds": 0.1155401561409235,
+          "blocks": 65536,
+          "workers": 1,
+          "jobs": 0,
+          "tasks": 0,
+          "shuffle_written": 0,
+          "shuffle_read": 0
+        }
+      ]
+    }
+  }
+}

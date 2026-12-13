@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "commit": "0f4de26aecc33570e2fbd3b0a89f6cc872b59c0f",
+    "python": "3.11.17",
+    "spark": "3.5.7",
+    "numpy": "2.4.6",
+    "java": "openjdk 21.0.13.1 2026-11-17",
+    "cpu": "x86_64",
+    "cores": 1,
+    "seed": 42
+  },
+  "result": {
+    "count": 524288,
+    "sse": 14740298438.0,
+    "max_center": 0.0,
+    "sse_delta": 0.0
+  },
+  "timing": {
+    "local": {
+      "seconds": 0.9355223085731268,
+      "blocks_per_s": 560422.7661867863,
+      "trials": [
+        {
+          "group": "local-1",
+          "seconds": 0.9355223085731268,
+          "blocks": 524288,
+          "workers": 1,
+          "jobs": 0,
+          "tasks": 0,
+          "shuffle_written": 0,
+          "shuffle_read": 0
+        },
+        {
+          "group": "local-2",
+          "seconds": 0.9350786935538054,
+          "blocks": 524288,
+          "workers": 1,
+          "jobs": 0,
+          "tasks": 0,
+          "shuffle_written": 0,
+          "shuffle_read": 0
+        },
+        {
+          "group": "local-3",
+          "seconds": 0.9613772500306368,
+          "blocks": 524288,
+          "workers": 1,
+          "jobs": 0,
+          "tasks": 0,
+          "shuffle_written": 0,
+          "shuffle_read": 0
+        }
+      ]
+    },
+    "spark-scale": {
+      "seconds": 2.9073909763246775,
+      "blocks_per_s": 180329.3758112879,
+      "trials": [
+        {
+          "group": "spark-scale-1",
+          "seconds": 2.9073909763246775,
+          "blocks": 524288,
+          "workers": 1,
+          "jobs": 1,
+          "tasks": 20,
+          "shuffle_written": 900864,
+          "shuffle_read": 900864
+        },
+        {
+          "group": "spark-scale-2",
+          "seconds": 2.9767311811447144,
+          "blocks": 524288,
+          "workers": 1,
+          "jobs": 1,
+          "tasks": 20,
+          "shuffle_written": 900864,
+          "shuffle_read": 900864
+        },
+        {
+          "group": "spark-scale-3",
+          "seconds": 2.8625859692692757,
+          "blocks": 524288,
+          "workers": 1,
+          "jobs": 1,
+          "tasks": 20,
+          "shuffle_written": 900864,
+          "shuffle_read": 900864
+        }
+      ]
+    }
+  }
+}

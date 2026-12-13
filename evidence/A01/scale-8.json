@@ -1,0 +1,56 @@
+{
+  "meta": {
+    "commit": "0f4de26aecc33570e2fbd3b0a89f6cc872b59c0f",
+    "python": "3.11.17",
+    "spark": "3.5.7",
+    "numpy": "2.4.6",
+    "java": "openjdk 21.0.13.1 2026-11-17",
+    "cpu": "x86_64",
+    "cores": 8,
+    "seed": 42
+  },
+  "result": {
+    "count": 524288,
+    "sse": 14740298438.0,
+    "max_center": 0.0,
+    "sse_delta": 0.0
+  },
+  "timing": {
+    "spark-scale": {
+      "seconds": 0.5977741368114948,
+      "blocks_per_s": 877067.0521085653,
+      "trials": [
+        {
+          "group": "spark-scale-1",
+          "seconds": 0.6725978441536427,
+          "blocks": 524288,
+          "workers": 8,
+          "jobs": 1,
+          "tasks": 20,
+          "shuffle_written": 900864,
+          "shuffle_read": 900864
+        },
+        {
+          "group": "spark-scale-2",
+          "seconds": 0.592812417075038,
+          "blocks": 524288,
+          "workers": 8,
+          "jobs": 1,
+          "tasks": 20,
+          "shuffle_written": 900864,
+          "shuffle_read": 900864
+        },
+        {
+          "group": "spark-scale-3",
+          "seconds": 0.5977741368114948,
+          "blocks": 524288,
+          "workers": 8,
+          "jobs": 1,
+          "tasks": 20,
+          "shuffle_written": 900864,
+          "shuffle_read": 900864
+        }
+      ]
+    }
+  }
+}
