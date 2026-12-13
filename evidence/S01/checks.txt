@@ -1,0 +1,12 @@
+test_bytes (test_cpu.TestCPU.test_bytes) ... ok
+test_duplicate_empty (test_cpu.TestCPU.test_duplicate_empty) ... ok
+test_reference (test_cpu.TestCPU.test_reference) ... ok
+test_roundtrip (test_cpu.TestCPU.test_roundtrip) ... ok
+test_routes (test_cpu.TestCPU.test_routes) ... ok
+test_synthetic (test_spark.TestSpark.test_synthetic) ... seed=42, K=4, blocks=256, rounds=4, full=63029159.94621656, greedy=63085442.96499136
+flat reference: [{'count': 256, 'sse': 114503908.0, 'empty': 0, 'shift': 121.57894736842104}, {'count': 256, 'sse': 63794816.64668531, 'empty': 0, 'shift': 17.10297872340425}, {'count': 256, 'sse': 63277756.2241343, 'empty': 0, 'shift': 14.303267973856208}, {'count': 256, 'sse': 63062825.14736326, 'empty': 0, 'shift': 8.47846889952153}]
+tree reference: [{'degenerate': [], 'iterations': [{'count': 256, 'sse': 65999943.118664846, 'empty': 0, 'shift': 33.49980960789574}, {'count': 256, 'sse': 65439009.688603565, 'empty': 0, 'shift': 5.501553719008257}, {'count': 256, 'sse': 65340493.49813788, 'empty': 0, 'shift': 3.5974173228346444}, {'count': 256, 'sse': 65314724.32631385, 'empty': 0, 'shift': 0.0}]}, {'degenerate': [], 'iterations': [{'count': 256, 'sse': 64295150.97445153, 'empty': 0, 'shift': 37.12522324326133}, {'count': 256, 'sse': 63292133.10120596, 'empty': 0, 'shift': 8.264576802507833}, {'count': 256, 'sse': 63174689.30298047, 'empty': 0, 'shift': 5.1290322580645125}, {'count': 256, 'sse': 63120792.759047486, 'empty': 0, 'shift': 4.499462365591398}]}]
+parts=2 workers=2 first_max=0.0 flat_max=0.0 tree_max=0.0 sse_max=7.450580596923828e-09
+parts=4 workers=2 first_max=0.0 flat_max=0.0 tree_max=0.0 sse_max=0.0
+Ran 6 tests in 12.573s
+OK
