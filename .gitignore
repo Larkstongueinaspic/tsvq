@@ -1,0 +1,32 @@
+# 本地环境与凭据
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.DS_Store
+.vscode/
+.idea/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+# 数据、模型与 Spark 运行文件
+/data/
+/datasets/
+/models/
+/runs/
+/scratch/
+/spark-warehouse/
+/metastore_db/
+/artifacts/
+*.log
+*.npy
+*.npz
+*.parquet
+*.bin
+*.tar.gz
+*.zip
+# 用于复核的精简配置、指标与小图保留在 evidence/ 下
