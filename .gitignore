@@ -14,10 +14,10 @@ __pycache__/
 .pytest_cache/
 .ipynb_checkpoints/
 # 数据、模型与 Spark 运行文件
-/data/
+/data
 /datasets/
 /models/
-/runs/
+/runs
 /scratch/
 /spark-warehouse/
 /metastore_db/

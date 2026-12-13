@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
+export SPARK_LOCAL_IP=127.0.0.1 PYTHONPATH="$PWD"
+export PYSPARK_PYTHON="$PWD/.venv/bin/python"
+mkdir -p runs/tmp
+export SPARK_LOCAL_DIRS="$(realpath runs/tmp)" TMPDIR="$(realpath runs/tmp)"
+export JAVA_TOOL_OPTIONS="-XX:ActiveProcessorCount=8 -Djava.io.tmpdir=$TMPDIR"
+exec "$PYSPARK_PYTHON" -u "$@"
