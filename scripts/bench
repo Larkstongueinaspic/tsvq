@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+root="runs/${1:-$(git rev-parse --short HEAD)}"
+mkdir -p "$root"
+measure() {
+    scripts/run -m src.experiments "$1" --cores "$2" --root "$root" 2>&1 | tee "$root/$1-$2.log"
+}
+measure micro 4
+measure models 4
+for cores in 1 2 4 8; do measure scale "$cores"; done
