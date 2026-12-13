@@ -57,3 +57,14 @@ class TestSpark(unittest.TestCase):
                 built, records = train_tree(engine, 4, 256, 1)
                 self.assertEqual(records[-1]["degenerate"], [0, 1])
                 assert_array_equal(built[-1], 0)
+            images = np.full((3, 4, 4, 3), 250, dtype=np.float32)
+            images[1, 0, 0, 0] = 250.01
+            images[2] = 128
+            c = np.vstack(
+                (cut(images[:2]), np.full((1, 48), 127), np.full((1, 48), 129))
+            )
+            with Spark(sc.parallelize(list(batches(images, 1)), 4)) as engine:
+                stats = engine.aggregate(c, "flat")
+                assert_array_equal(stats.counts, [1, 1, 1, 0])
+                assert_array_equal(stats.sse, [0, 0, 48, 0])
+                assert_array_equal(stats.means(c)[3], c[3])

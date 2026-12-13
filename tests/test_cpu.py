@@ -89,3 +89,16 @@ class TestCPU(unittest.TestCase):
         assert_array_equal(decode(blob)[0].ravel()[:4], [0, 0, 2, 255])
         with self.assertRaises(ValueError):
             decode(blob[:-1] + b"\x01")
+
+    def test_near_constant_and_tie(self):
+        images = np.full((2, 4, 4, 3), 250, dtype=np.float32)
+        images[1, 0, 0, 0] = 250.01
+        x = cut(images)
+        assert_array_equal(nearest(x, x), [0, 1])
+        tree, trace = train_tree(Local(batches(images, 1)), 2, 2, 1)
+        self.assertEqual(trace[0]["degenerate"], [])
+        assert_array_equal(tree[0], x)
+        tie = np.full((1, 48), 128, dtype=np.float32)
+        pair = np.stack((tie[0] - 1, tie[0] + 1))
+        assert_array_equal(nearest(tie, pair), [0])
+        assert_array_equal(greedy(tie, [pair]), [0])
