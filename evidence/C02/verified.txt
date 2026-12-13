@@ -1,0 +1,7 @@
+1024 flat verified 65536 blocks and search paths
+1024 full verified 65536 blocks and search paths
+1024 greedy verified 65536 blocks and search paths
+256 flat verified 147456 blocks and search paths
+256 full verified 147456 blocks and search paths
+256 greedy verified 147456 blocks and search paths
+All extended model checks passed.
