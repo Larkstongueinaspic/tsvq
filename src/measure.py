@@ -5,6 +5,26 @@ from pathlib import Path
 from statistics import median
 from time import perf_counter
 
+import numpy as np
+
+
+def compare(functions, expected, repeats=5, to_host=np.asarray):
+    """Warm each method once. Rotate order, check every timed output outside timer."""
+    names = list(functions)
+    trials = {key: [] for key in names}
+    for i in range(repeats + 1):
+        for key in names:
+            start = perf_counter()
+            result = functions[key]()
+            elapsed = perf_counter() - start
+            np.testing.assert_array_equal(to_host(result), expected[key])
+            if i:
+                trials[key].append(elapsed)
+        names = names[1:] + names[:1]
+    return {
+        key: dict(seconds=median(times), trials=times) for key, times in trials.items()
+    }
+
 
 class Timings:
     def __init__(self):
