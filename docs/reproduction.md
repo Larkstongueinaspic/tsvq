@@ -13,7 +13,7 @@
 - **Python 包**：见 [`requirements.txt`](../requirements.txt)（`numpy`、`pyspark`、`py4j`、`pillow`）
 - **可选依赖**：
   - `G01` 单卡对照需带 CUDA 的 PyTorch 与可用 NVIDIA GPU（通过 `nvidia-smi` 检查空闲卡；其余全部实验无需 GPU 且不导入 PyTorch）。
-  - 重绘 [`figures/gen_fig_search.py`](../figures/gen_fig_search.py) 需要 `matplotlib` 及中文字体 Noto Sans CJK SC。
+  - 重绘 [`figures/gen_fig_search.py`](../figures/gen_fig_search.py) 仅需安装 `matplotlib`（使用内置 `STIXGeneral` 字体，无需额外安装中文字体）。
 
 ### 创建虚拟环境
 
@@ -124,10 +124,8 @@ scripts/run scripts/verify.py runs/repro-ext
 
 ## 6. 重绘搜索诊断图表
 
-[`figures/gen_fig_search.py`](../figures/gen_fig_search.py) 直接读取归档的 `evidence/C03/cpu.json`，重新生成 `evidence/C03/search.png` 与 `evidence/C03/search.pdf`：
+[`figures/gen_fig_search.py`](../figures/gen_fig_search.py) 直接读取归档的 `evidence/C03/cpu.json`，使用 Matplotlib 内置 `STIXGeneral` 字体重新生成 `evidence/C03/search.png` 与 `evidence/C03/search.pdf`：
 
 ```bash
 python figures/gen_fig_search.py
 ```
-
-若系统未安装中文字体，可将 [NotoSansCJKsc-Regular.otf](https://github.com/notofonts/noto-cjk/blob/main/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf) 放置于 `data/` 下后再运行脚本。

@@ -41,7 +41,7 @@ ids = encoder.encode(blocks)
 scripts/run -m src.diagnostics cpu --base runs/repro --extra runs/repro-ext --out runs/repro-ext/cpu.json
 ```
 
-`--base` 指向含 `models-4` 的基础输出目录，`--extra` 指向含 `large-k-4` 和 `stl-16` 的扩展输出目录。批长依次为 256、1024、4096；原始 JSON 保存每轮秒数、分段统计和模型文件 SHA-256。可使用 [绘图脚本](../../figures/gen_fig_search.py) 读取归档 JSON 重绘 `search.png` 与 `search.pdf`（需安装 Matplotlib 与 Noto Sans CJK SC 字体，或将[字体文件](https://github.com/notofonts/noto-cjk/blob/main/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf)置于 `data/` 下）：
+`--base` 指向含 `models-4` 的基础输出目录，`--extra` 指向含 `large-k-4` 和 `stl-16` 的扩展输出目录。批长依次为 256、1024、4096；原始 JSON 保存每轮秒数、分段统计和模型文件 SHA-256。可使用 [绘图脚本](../../figures/gen_fig_search.py) 读取归档 JSON 重绘 `search.png` 与 `search.pdf`（仅需安装 Matplotlib）：
 
 ```bash
 python figures/gen_fig_search.py
