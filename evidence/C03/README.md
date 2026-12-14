@@ -1,12 +1,12 @@
 # C03 · 为什么距离次数更少，贪心搜索仍会更慢
 
-[复核索引](../README.md) · [原始计时](cpu.json) · [矢量图](search.pdf) · [编码器](../../src/search.py) · [对照与分段计时](../../src/diagnostics.py)
+[实验归档索引](../README.md) · [原始计时](cpu.json) · [矢量图](search.pdf) · [编码器](../../src/search.py) · [对照与分段计时](../../src/diagnostics.py)
 
 ![CIFAR-10 搜索毫秒与 K=256 操作分布](search.png)
 
 ## 一次只改变搜索实现
 
-Codex 在单机版本 `908ecd7b526484b2743ad18a932dadd770c33162` 运行。同一组树和图像，BLAS 单线程，无 Spark 调度。沿用 [C01](../C01/README.md) 与 [C02](../C02/README.md) 训练好的 float32 码本、测试集和原始码流。每种方法预热一次，轮换运行顺序，实测五次取中位数，单位毫秒。每次从块矩阵到拼接好的索引，模型准备和正确性检查另计。本表为同一轮对照，不能与早先另一轮的计时混算加速比。
+在单机版本 `9fe1b4d` 上运行。同一组树和图像，BLAS 单线程，无 Spark 调度。沿用 [C01](../C01/README.md) 与 [C02](../C02/README.md) 训练好的 float32 码本、测试集和原始码流。每种方法预热一次，轮换运行顺序，实测五次取中位数，单位毫秒。每次从块矩阵到拼接好的索引，模型准备和正确性检查另计。本表为同一轮对照，不能与早先另一轮的计时混算加速比。
 
 | 测试集 / K | 同叶全搜 | 原树 | 预转中心 | 再预转输入批 | 分界面 | 原树 / 分界面 | 全搜 / 分界面 |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -38,7 +38,11 @@ ids = encoder.encode(blocks)
 ## 复现
 
 ```bash
-scripts/run -m src.diagnostics cpu --base runs/0f4de26 --extra runs/extended --out runs/extended/cpu.json
+scripts/run -m src.diagnostics cpu --base runs/repro --extra runs/repro-ext --out runs/repro-ext/cpu.json
 ```
 
-本机上述输出已存在，重跑用新文件名。`--base` 指向含原 models-4 的目录，`--extra` 含 large-k-4 和 stl-16。批长依次为 256、1024、4096。原始 JSON 保存每轮秒数、分段统计和模型文件 SHA-256。图用 [Matplotlib 3.10.8 脚本](../../figures/gen_fig_search.py) 读取归档 JSON 重绘。安装 Noto Sans CJK SC 或将[字体](https://github.com/notofonts/noto-cjk/blob/main/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf)放在 data 下。本机命令为 `MPLCONFIGDIR=/data/yubo/tsvq/tmp/mpl /data/yubo/tsvq/plotenv/bin/python figures/gen_fig_search.py`。
+`--base` 指向含 `models-4` 的基础输出目录，`--extra` 指向含 `large-k-4` 和 `stl-16` 的扩展输出目录。批长依次为 256、1024、4096；原始 JSON 保存每轮秒数、分段统计和模型文件 SHA-256。可使用 [绘图脚本](../../figures/gen_fig_search.py) 读取归档 JSON 重绘 `search.png` 与 `search.pdf`（需安装 Matplotlib 与 Noto Sans CJK SC 字体，或将[字体文件](https://github.com/notofonts/noto-cjk/blob/main/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf)置于 `data/` 下）：
+
+```bash
+python figures/gen_fig_search.py
+```

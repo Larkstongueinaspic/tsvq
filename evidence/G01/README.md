@@ -1,8 +1,8 @@
 # G01 · 单线程 CPU 与单卡批量距离
 
-[复核索引和环境](../README.md) · [单卡实现](../../src/device.py) · [原始五次计时](gpu.json)
+[实验归档索引](../README.md) · [单卡实现](../../src/device.py) · [原始五次计时](gpu.json)
 
-Codex 在单机版本 `908ecd7b526484b2743ad18a932dadd770c33162` 使用 1 张 NVIDIA A100-SXM4-40GB（物理编号 0）。驱动 610.43.02，PyTorch 2.14.1+cu130，CUDA 13.0。两次检查显存、利用率和计算进程，按 UUID 限定为一张空闲卡。任务结束后检查显存为 0 MiB。无需 GPU 的实验不导入 PyTorch。
+在单机版本 `9fe1b4d` 上使用 1 张 NVIDIA A100-SXM4-40GB（驱动 610.43.02，PyTorch 2.14.1+cu130，CUDA 13.0）。运行前按 UUID 检查并锁定空闲卡，任务结束后核验显存归零；无需 GPU 的实验不导入 PyTorch。
 
 沿用 [C01](../C01/README.md) 和 [C02](../C02/README.md) 的 CIFAR-10 测试图 0–1023，共 65,536 块。用 3 组 TSVQ 叶子做全搜索。两端均用 FP64 展开平方距离，截断微小负值，再按行取最小编号。仅用 NumPy 和 PyTorch 基础张量运算。每项预热一次，轮换顺序实测五次取中位数，单位毫秒。每次输出在计时外与保存的全搜码流核对，所有索引一致。
 
@@ -17,8 +17,8 @@ Codex 在单机版本 `908ecd7b526484b2743ad18a932dadd770c33162` 使用 1 张 NV
 
 ## 复现
 
-使用支持 CUDA 的 PyTorch 和 `nvidia-smi`。本机命令如下，重跑时换用新输出名。模型目录的生成见 [C03](../C03/README.md)。没有空闲卡时程序退出。
+使用支持 CUDA 的 PyTorch 与 `nvidia-smi`，在存在空闲 GPU 的环境下运行（无空闲卡时程序安全退出）；模型目录的生成见 [C03](../C03/README.md)：
 
 ```bash
-scripts/run -m src.diagnostics gpu --base runs/0f4de26 --extra runs/extended --out runs/extended/gpu.json
+scripts/run -m src.diagnostics gpu --base runs/repro --extra runs/repro-ext --out runs/repro-ext/gpu.json
 ```

@@ -1,8 +1,8 @@
 # C02 · 扩大码本和训练规模
 
-[复核索引和通用环境](../README.md) · [CIFAR-10 逐轮统计与计时](cifar.json) · [STL-10 逐轮统计与计时](stl.json) · [逐块复算](verified.txt)
+[实验归档索引](../README.md) · [CIFAR-10 逐轮统计与计时](cifar.json) · [STL-10 逐轮统计与计时](stl.json) · [逐块复算](verified.txt)
 
-Codex 在单机版本 `8b3322f5483ac2e0a02cc765f53594f0f233326c` 实现并运行。保留 [C01](../C01/README.md) 的 CIFAR-10 划分，只增大 K。另用 STL-10 独立训练和评价，固定 K=256。两数据集的分辨率、输入规模和并发数不同，跨数据集耗时不能用来计算多核加速比。
+在单机版本 `da9ece9` 上运行。保留 [C01](../C01/README.md) 的 CIFAR-10 划分，只增大 K。另用 STL-10 独立训练和评价，固定 K=256。两数据集的分辨率、输入规模和并发数不同，跨数据集耗时不能用来计算多核加速比。
 
 | 配置 | CIFAR-10 | STL-10 |
 |---|---:|---:|
@@ -39,13 +39,13 @@ CIFAR-10 在 K=1024 时原始贪心比同叶全搜快 2.64 倍，PSNR 低 0.383 
 
 ## 复现
 
-先按[索引](../README.md)准备环境和 CIFAR-10。下列命令为本机运行参数。重跑时换用空目录名并同步修改后续命令。STL-10 下载、校验和解包预留 6 GiB 以上。原始日志在 `runs/{large-k,stl,stl-download,extended-verify}.log`。
+先按[复现指南](../../docs/reproduction.md)准备环境与 CIFAR-10。STL-10 下载、校验与解包需预留 6 GiB 以上磁盘空间。重跑时将输出目录替换为新的空目录名：
 
 ```bash
 bash scripts/stl.sh
-scripts/run -m src.experiments large-k --cores 4 --root runs/extended
-PYSPARK_SUBMIT_ARGS='--driver-memory 5g pyspark-shell' scripts/run -m src.experiments stl --cores 16 --root runs/extended
-scripts/run scripts/verify.py runs/extended
+scripts/run -m src.experiments large-k --cores 4 --root runs/repro-ext
+PYSPARK_SUBMIT_ARGS='--driver-memory 5g pyspark-shell' scripts/run -m src.experiments stl --cores 16 --root runs/repro-ext
+scripts/run scripts/verify.py runs/repro-ext
 ```
 
 两图均为测试图 0、1、3、5。列顺序为原图、平坦、同叶全搜、树贪心及后两者的绝对误差 ×3，显示截断至 255。
