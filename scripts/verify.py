@@ -1,5 +1,6 @@
 """Cross-check benchmark artifacts without importing the training or codec modules."""
 
+import hashlib
 import json
 from pathlib import Path
 from statistics import median
@@ -55,6 +56,10 @@ def main(root):
     }
     if not reports:
         raise ValueError("no reports found")
+    if set(reports) == {"layers-4"}:
+        check_layers(root / "layers-4", reports["layers-4"])
+        print("All layer reuse checks passed.")
+        return
     if set(reports) <= {"large-k-4", "stl-16"}:
         for name, report in reports.items():
             check_timings(report)
@@ -117,7 +122,7 @@ def check_timings(report):
             )
 
 
-def check_models(directory, report):
+def read_test_blocks(directory):
     if directory.name == "stl-16":
         side = 96
         records = np.fromfile(
@@ -127,14 +132,12 @@ def check_models(directory, report):
         rgb = np.stack(
             [plane.reshape(96, 96, order="F") for plane in records.reshape(-1, 96 * 96)]
         ).reshape(256, 3, 96, 96)
-        sizes = (256,)
     else:
         side = 32
         records = np.fromfile(
             "data/cifar-10-batches-bin/test_batch.bin", "u1", count=1024 * 3073
         )
         rgb = records.reshape(1024, 3073)[:, 1:].reshape(1024, 3, 32, 32)
-        sizes = (1024,) if directory.name == "large-k-4" else (64, 256)
     blocks = (
         np.stack(
             [
@@ -147,6 +150,46 @@ def check_models(directory, report):
         .reshape(-1, 48)
         .astype(float)
     )
+    return rgb, blocks
+
+
+def check_layers(directory, report):
+    check_timings(report)
+    result = report["result"]
+    sizes = (64, 256, 1024)
+    assert result["sizes"] == list(sizes) and result["rounds"] == 5
+    assert result["train_blocks"] == 2048 * 64 and result["test_images"] == 1024
+    assert result["partitions"] == 8 and result["batch_size"] == 4096
+    jobs = {"spark-independent": 165, "spark-prefix": 69, "spark-fused": 60}
+    assert set(report["timing"]) == set(jobs)
+    for name, count in jobs.items():
+        trials = report["timing"][name]["trials"]
+        assert all(t["jobs"] == count for t in trials)
+        print(name, count, "jobs", report["timing"][name]["seconds"], "seconds")
+    checks = result["checks"]
+    assert len(checks) == 12
+    for name in jobs:
+        rows = [r for r in checks if r["method"] == name]
+        assert sorted(r["trial"] for r in rows) == [0, 1, 2, 3]
+        assert all(r["max_center"] == 0 and r["streams_verified"] == 3 for r in rows)
+    rgb, blocks = read_test_blocks(directory)
+    for k in sizes:
+        metrics = result["quality"][str(k)]
+        stream = (directory / f"greedy-{k}.bin").read_bytes()
+        assert hashlib.sha256(stream).hexdigest() == metrics["sha256"]
+        with np.load(directory / f"tree-{k}.npz") as book:
+            levels = [book[f"arr_{i}"] for i in range(k.bit_length() - 1)]
+        check_stream(directory, k, "greedy", metrics, rgb, blocks, [None] + levels)
+
+
+def check_models(directory, report):
+    rgb, blocks = read_test_blocks(directory)
+    side = rgb.shape[-1]
+    sizes = (64, 256)
+    if directory.name == "stl-16":
+        sizes = (256,)
+    elif directory.name == "large-k-4":
+        sizes = (1024,)
     for k in sizes:
         model = report["result"][str(k)]
         assert len(model["tree"]) == k.bit_length() - 1

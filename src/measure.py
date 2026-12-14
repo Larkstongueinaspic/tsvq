@@ -31,31 +31,37 @@ class Timings:
         self.rows = {}
 
     def time(self, name, blocks, function, sc=None):
-        rows = []
-        self.rows[name] = rows
+        self.rows[name] = []
         print("running", name, flush=True)
         for i in range(4):
-            group = f"{name}-{i}"
-            if sc:
-                sc.setJobGroup(group, group)
+            result = self.trial(name, blocks, function, i, sc)
+        return result
+
+    def trial(self, name, blocks, function, i, sc=None):
+        """Time one call, allowing paired experiments to rotate their run order."""
+        group = f"{name}-{i}"
+        if sc:
+            sc.setJobGroup(group, group)
+        try:
             start = perf_counter()
             result, workers = function()
             elapsed = perf_counter() - start
+        finally:
             if sc:
                 sc.setLocalProperty("spark.jobGroup.id", None)
-            if i:
-                rows.append(
-                    dict(
-                        group=group,
-                        seconds=elapsed,
-                        blocks=blocks,
-                        workers=workers,
-                        jobs=0,
-                        tasks=0,
-                        shuffle_written=0,
-                        shuffle_read=0,
-                    )
+        if i:
+            self.rows.setdefault(name, []).append(
+                dict(
+                    group=group,
+                    seconds=elapsed,
+                    blocks=blocks,
+                    workers=workers,
+                    jobs=0,
+                    tasks=0,
+                    shuffle_written=0,
+                    shuffle_read=0,
                 )
+            )
         return result
 
     def add_events(self, directory):
