@@ -163,8 +163,10 @@ def train_tree(engine, k, n, rounds, tol=0.0, d=48):
         raise ValueError("K must be a power of two >= 2")
     levels, history = [], []
     parents = np.zeros((1, d))
+    stats = None
     while len(parents) < k:
-        stats = engine.aggregate(parents, "moments")
+        if stats is None:
+            stats = engine.aggregate(parents, "moments")
         if stats.counts.sum() != n:
             raise ArithmeticError("invalid parent counts")
         initial, degenerate = bisect(stats, parents)
@@ -172,7 +174,8 @@ def train_tree(engine, k, n, rounds, tol=0.0, d=48):
         levels.append(parents)
         history.append(dict(degenerate=degenerate, iterations=trace))
         if len(parents) < k:
-            engine.advance(parents)
+            # A routed cache can collect the next layer's moments as it fills.
+            stats = engine.advance(parents)
     return levels, history
 
 
