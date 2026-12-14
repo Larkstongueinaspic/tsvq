@@ -5,7 +5,28 @@ import numpy as np
 
 from src.codec import batches
 from src.spark import Spark, context, materialize
-from src.vq import Local, train_tree
+from src.vq import Local, train_prefixes, train_tree
+
+
+class TestPrefixes(unittest.TestCase):
+    def test_unsorted_sizes_and_early_stopping(self):
+        rng = np.random.default_rng(12)
+        images = rng.integers(256, size=(2, 8, 8, 3), dtype=np.uint8)
+        data = list(batches(images, 3))
+        models = train_prefixes(Local(data), [8, 2, 4, 2], 8, 5, tol=1e-6)
+        self.assertEqual(set(models), {2, 4, 8})
+        for k, (levels, history) in models.items():
+            expected, trace = train_tree(Local(data), k, 8, 5, tol=1e-6)
+            self.assertEqual(history, trace)
+            self.assertIs(levels[-1], models[8][0][len(levels) - 1])
+            for left, right in zip(levels, expected, strict=True):
+                np.testing.assert_array_equal(left, right)
+
+    def test_reject_invalid_size_before_training(self):
+        engine = Local([])
+        for sizes in ([], [1, 8], [8, 3]):
+            with self.assertRaises(ValueError):
+                train_prefixes(engine, sizes, 10, 2)
 
 
 class TestLayerCache(unittest.TestCase):
