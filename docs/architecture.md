@@ -48,7 +48,7 @@ class Batch:
 **设计取舍**：
 - 默认批大小 `B = 4096`（支持不足 `B` 的尾批），将 RDD 记录数压低数千倍，批内距离直接走连续矩阵乘法。
 - **批大小 `B` 与 RDD 分区数完全解耦**：内存受限时只需调小 `B`，无需触发昂贵的 `repartition`。
-- 原始像素矩阵始终驻留在 Worker 内存/本地磁盘中，Driver 端永不拉取原始图像块。
+- 建树时 Worker 按文件区间读取训练图像，Driver 接收分区统计量。平坦模型初始化时 Driver 读取抽样块所在的图像，编码评测使用单机读取的测试集。
 - 批内对齐维护 `node` 字段，为后续 TSVQ 同层批量训练提供零额外 Join 的路由索引。
 
 ---
@@ -108,7 +108,7 @@ $$
 
 1. **一轮一作业**：批内已携带当前层 `node` 编号，Driver 将整层 $2^\ell$ 个子中心一次性广播；`mapPartitions` 在 `mode="split"` 下扫描一遍数据，每个样本仅与自身父节点对应的左右两个子中心比距，再经一次 `treeReduce` 同步更新整层所有子节点。
 2. **换层冻结推进**：本层迭代结束后，调用 `advance(parents)` 将全量数据的 `node` 映射到下一层。
-3. **作业数线性可控**：每层固定 5 轮更新 + 1 次矩统计 + 1 次换层物化（末层无需换层），整棵树总作业数严格为：
+3. **默认作业数**。固定每层 5 轮更新，另做 1 次矩统计，每个非末层再用 1 次独立计数作业物化新层。总作业数为
 
 $$
 N_{\text{jobs}}(K) = 7\log_2 K - 1
@@ -118,20 +118,29 @@ $$
 
 ### 4.3 Spark 缓存与广播生命周期控制
 
-在 [`Spark.advance`](../src/spark.py) 中处理了两类容易引发隐式重算的 Spark 惰性求值陷阱：
+`Spark.advance` 用训练完成的子中心路由每个块。新 RDD 的 `persist` 只标记缓存策略，后续 action 负责实际计算。两条执行路径都在 action 成功后切换到新层并释放旧中间层，基础 RDD 由调用方管理。[缓存实现](../src/spark.py)
+
+| 换层方式 | 新层的首次 action | 下一层的统计量 | 每层 5 轮、深度 L 时的作业数 |
+|---|---|---|---:|
+| `Spark(base)` | `count` | 额外调用一次 `treeReduce` | 7L − 1 |
+| `Spark(base, fuse_moments=True)` | `treeReduce` | 直接使用首次归约结果 | 6L |
+
+归约对每个分区都产生一条统计记录，空分区返回零统计量。归约结束时，所有分区都已执行过路由。若作业失败，释放候选 RDD 和本次广播，从旧层重试。成功的路由广播一直保留到上下文退出，淘汰分区可以沿依赖链重新计算。[回归测试](../tests/test_layers.py)
+
+### 4.4 同时训练多档码本
+
+训练时，`K` 只决定终止深度。相同根节点下，第 1 层的统计量和分裂结果相同。若第 i 层的路由与中心相同，下一层看到的样本与初始中心也相同。沿此递推，较浅的树正好是最深树的前缀。复用要求训练数据、分区与聚合顺序、初始化、轮数及收敛条件一致。
 
 ```python
-def advance(self, centers):
-    bc = self.current.context.broadcast(centers)
-    self.routing.append(bc)  # 保留路由广播直至建树结束
-    old = self.current
-    self.current = materialize(old.map(lambda b: route(b, bc.value)))  # persist + count
-    if old is not self.base:
-        old.unpersist(blocking=True)  # 仅在新层落入内存/磁盘后释放旧层
+from src.spark import Spark
+from src.vq import train_prefixes
+
+with Spark(base, fuse_moments=True) as engine:
+    models = train_prefixes(engine, [64, 256, 1024], n=131072, rounds=5)
+levels, history = models[256]
 ```
 
-- **先物化、再释放**：必须先对新层执行 `persist(MEMORY_AND_DISK)` 并触发 `count()` 完成实际计算，随后才调用 `old.unpersist(blocking=True)` 释放上一层缓存（同时永不释放调用方传入的基础 `base` RDD）。
-- **路由广播延迟销毁**：若缓存发生局部淘汰，Spark 会回溯上游重算路由变换，因此用于换层的 `routing` 广播统一暂存并在 `Spark.__exit__` 退出上下文时集中 `destroy()`。
+示例中的 `base` 为包含 131,072 个块的已缓存 RDD。各档结果复用中心数组和逐层训练记录，按只读方式使用，独立修改时先复制。单独生成一档时，可直接对启用融合的引擎调用 `train_tree`。[B02 实验](../evidence/B02/README.md)
 
 ---
 
