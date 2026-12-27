@@ -4,9 +4,10 @@
 
 ## 核心亮点
 
-- **全手写零误差验证**：单机 `Local` 与 Spark `2 / 4 / 16` 分区共享同一计算内核，11 项单元测试覆盖空分区、空簇、纯色退化、近常数相消与等距平局，单机与 Spark 中心最大绝对误差严格为 **`0`**。
+- **单机与 Spark 一致性**。合成数据上，`Local` 与 Spark 2、4 分区逐层中心最大绝对差为 0。15 项测试覆盖空分区、空簇、纯色退化、数值边界、缓存重算和换层失败恢复。
 - **分块矩阵 RDD 与单机多核扩展**：用连续 `float32[B, 48]` 批次替代百万级独立 Python 对象，单轮提速 **`1.85×`**；在 524,288 块上 `local[8]` 相对单核提速 **`4.86×`**（约单线程 NumPy 耗时的 64%）。
-- **同层批量建树（$O(K) \to O(\log K)$ 作业数）**：每批附带当前层 `node_id`，整层所有父节点在单次 `broadcast + mapPartitions + treeReduce` 中同步更新；固定第 4 层较逐节点基线提速 **`8.10×`** 且零误差，完整建树在 $K=1024$ 时仅需 **69 个 Spark 作业**（CIFAR-10 27.3 s，118 万块 STL-10 21.2 s）。
+- **同层批量建树**。固定第 4 层的一轮更新从逐节点的 8 个作业降到 1 个，提速 **8.10×**。原流程完整建树时，CIFAR-10 的 `K=1024` 用 69 个作业、27.28 秒，STL-10 的 `K=256` 用 55 个作业、21.21 秒。[B01](evidence/B01/README.md) · [C02](evidence/C02/README.md)
+- **多档码本共享建树**。CIFAR-10 同时生成 `K=64、256、1024` 时，复用层前缀并合并换层统计，将作业数从 165 降至 60。单机 `local[4]` 同组实测从 36.98 秒降至 14.84 秒，三档码流与独立建树逐字节一致。[B02](evidence/B02/README.md)
 - **垂直平分面等价树编码**：剖析并根治了“树搜索理论少算 5×–51× 却反而更慢 1.45×–3.06×”的内存搬运瓶颈（77.2% 非算术开销与 384 MiB 临时数组）；通过预计算平分面法向量与批内复用缓冲，`TreeEncoder` 较原树稳定提速 **`3.17×–3.64×`**，大码本 $K=1024$ 较全搜索提速 **`9.06×`**，21.3 万测试块逐块核对零误差。
 
 ---
@@ -27,8 +28,8 @@
 
 ## 核心技术设计
 
-1. **分块矩阵 RDD**（[`src/codec.py`](src/codec.py)、[`src/vq.py`](src/vq.py)）：将 `4×4` RGB 图像块按 `B = 4096` 打包为连续内存矩阵 `Batch(x, image, position, node)`，压低 JVM–Python 序列化次数并在批内直接走 BLAS 矩阵乘；批大小 `B` 与分区数解耦，Driver 永不收集原始像素。
-2. **同层批量建树与缓存生命周期**（[`src/vq.py`](src/vq.py)、[`src/spark.py`](src/spark.py)）：沿父节点最大方差维做确定性二分初始化（纯色/空分支复制父中心保平衡）；每轮更新仅需 1 次广播与 1 遍数据扫描，使全树作业数严格为 $7\log_2 K - 1$；换层时严格先 `persist + count` 物化新 RDD 再 `unpersist(blocking=True)` 释放旧层，并保留路由广播至建树结束，防止惰性求值引发跨层重算。
+1. **分块矩阵 RDD**。Worker 将 `4×4` RGB 图像块按 `B = 4096` 打包成连续矩阵。训练时 Driver 接收分区统计量，平坦 VQ 初始化时读取抽样图像，评测时读取测试图像。[分块与读取](src/codec.py) · [实验流程](src/experiments.py)
+2. **同层批量建树与缓存管理**。沿父节点最大方差维二分，整层在一次扫描中同步更新。每层固定 5 轮时，默认作业数为 $7\log_2 K - 1$。`Spark(base, fuse_moments=True)` 用下一层的统计归约填充缓存，作业数降到 $6\log_2 K$。多个 K 可以通过 `train_prefixes` 共用一棵树。[建树](src/vq.py) · [缓存](src/spark.py)
 3. **垂直平分面等价编码器**（[`src/search.py`](src/search.py)）：将每层左右子中心平方距离差化简为单次向量点积 $\Delta_i(x) = x^\top w_i - \theta_i$，建树后离线预计算（$K=256$ 仅 `0.187 ms`），在线原地复用单块 `scratch` 缓冲，并对落入极窄浮点误差带内的样本回退精确距离计算以保证零索引偏差。
 
 完整公式推导、数据流与模块接口见 **[算法设计与系统架构](docs/architecture.md)**。
@@ -44,7 +45,8 @@
 | 分块矩阵对照（[C01](evidence/C01/README.md)） | 16,384 块，`K=64`，`local[4]` | `B=1`：0.296 s | `B=4096`：0.160 s | **1.85×** | 0 |
 | 同层 vs 逐节点（[B01](evidence/B01/README.md)） | 第 4 层 8 父节点，16,384 块 | 8 作业：1.108 s | 1 作业：0.137 s | **8.10×** | 0 |
 | 单机多核扩展（[A01](evidence/A01/README.md)） | 524,288 块，`K=256`，16 分区 | `local[1]`：2.907 s | `local[8]`：0.598 s | **4.86×**（效率 60.8%） | 0 |
-| 百万块完整建树（[C02](evidence/C02/README.md)） | STL-10 1,179,648 块，`K=256` | — | `local[16]`：55 作业，21.21 s | — | 0 |
+| 三档码本建树（[B02](evidence/B02/README.md)） | 131,072 块，`K=64/256/1024`，`local[4]` | 分别训练 36.98 s | 共享前缀并合并换层 14.84 s | **2.49×** | 逐层中心差 0 |
+| 百万块完整建树（[C02](evidence/C02/README.md)） | STL-10 1,179,648 块，`K=256` | — | `local[16]`，55 作业，21.21 s | — | — |
 
 ### 2. 编码性能、重建画质与含码本真实压缩率（`B = 4096`，单进程 CPU）
 
@@ -69,7 +71,7 @@
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 
-# 运行全部 11 项单元测试（无需下载外部数据集）
+# 运行全部 15 项单元测试（无需下载外部数据集）
 scripts/run -m unittest discover -s tests -v
 ```
 
@@ -103,6 +105,10 @@ print(f"PSNR={psnr:.2f} dB, ratio={images.nbytes / len(stream):.2f}x")
 bash scripts/cifar.sh                 # 下载并校验 CIFAR-10
 scripts/bench repro                   # 运行 micro / models / scale 基准
 scripts/run scripts/verify.py runs/repro
+
+# B02 三档码本的配对实验与独立复算
+scripts/run -m src.experiments layers --cores 4 --root runs/repro-b02
+scripts/run scripts/verify.py runs/repro-b02
 ```
 
 完整环境配置、STL-10 扩展实验、搜索剖析与图表重绘命令见 **[环境配置与复现指南](docs/reproduction.md)**。
@@ -122,12 +128,12 @@ scripts/run scripts/verify.py runs/repro
 ```text
 .
 ├── src/                # 手写核心算法：VQ/TSVQ、Spark RDD、VQ01 编解码、分界面编码器与评测脚本
-├── tests/              # 11 项单元与一致性测试（CPU / Spark / 扩展格式 / 分界面编码器）
+├── tests/              # 15 项单元与一致性测试（CPU / Spark / 换层缓存 / 前缀复用 / 编解码）
 ├── scripts/            # 统一运行包装脚本、CIFAR-10/STL-10 下载脚本、基准入口与独立码流复算器
 ├── figures/            # 依据归档 JSON 重绘搜索性能与剖面图的脚本
 ├── docs/               # 技术文档
 │   ├── architecture.md # 算法设计与系统架构
 │   ├── benchmarks.md   # 实验设计与结果分析
 │   └── reproduction.md # 环境配置与复现指南
-└── evidence/           # 7 组实验归档（原始 JSON、重建图、诊断图与独立复算日志）
+└── evidence/           # 8 组实验归档（原始 JSON、重建图、诊断图与独立复算日志）
 ```

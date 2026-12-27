@@ -1,0 +1,249 @@
+{
+  "meta": {
+    "commit": "15fadb259ada572c523058860674f152a33e2054",
+    "python": "3.12.3",
+    "spark": "3.5.7",
+    "numpy": "2.4.6",
+    "java": "openjdk 17.0.21.0.3 2026-10-24",
+    "cpu": "x86_64",
+    "cores": 4,
+    "seed": 42
+  },
+  "result": {
+    "sizes": [
+      64,
+      256,
+      1024
+    ],
+    "train_blocks": 131072,
+    "test_images": 1024,
+    "rounds": 5,
+    "partitions": 8,
+    "batch_size": 4096,
+    "quality": {
+      "64": {
+        "blocks": 65536,
+        "mse": 656.3646014531454,
+        "psnr": 19.959352098886097,
+        "sse": 2064457285.3366961,
+        "stream": 77840,
+        "ratio": 40.41274409044193,
+        "sha256": "11b2e486096045f33c600839dd9f60bd19da66abfcd40b4414a595a4f250c0b5"
+      },
+      "256": {
+        "blocks": 65536,
+        "mse": 482.6947587331136,
+        "psnr": 21.29407777743532,
+        "sse": 1518087080.9156718,
+        "stream": 114704,
+        "ratio": 27.424745431719906,
+        "sha256": "cf7de386389a0603c6e2f782e1d13b1fc96b3935378bb04276ee8dd087470968"
+      },
+      "1024": {
+        "blocks": 65536,
+        "mse": 385.9658260345459,
+        "psnr": 22.26531507547577,
+        "sse": 1213866195.6528993,
+        "stream": 327696,
+        "ratio": 9.599531272887067,
+        "sha256": "03ff19f13de05b009591d5be499ef76c1ff632b62cd8de4e942547510c0815e3"
+      }
+    },
+    "checks": [
+      {
+        "method": "spark-independent",
+        "trial": 0,
+        "max_center": 0.0,
+        "max_sse_delta": 0.0,
+        "streams_verified": 3
+      },
+      {
+        "method": "spark-prefix",
+        "trial": 0,
+        "max_center": 0.0,
+        "max_sse_delta": 0.0,
+        "streams_verified": 3
+      },
+      {
+        "method": "spark-fused",
+        "trial": 0,
+        "max_center": 0.0,
+        "max_sse_delta": 0.0,
+        "streams_verified": 3
+      },
+      {
+        "method": "spark-prefix",
+        "trial": 1,
+        "max_center": 0.0,
+        "max_sse_delta": 0.0,
+        "streams_verified": 3
+      },
+      {
+        "method": "spark-fused",
+        "trial": 1,
+        "max_center": 0.0,
+        "max_sse_delta": 0.0,
+        "streams_verified": 3
+      },
+      {
+        "method": "spark-independent",
+        "trial": 1,
+        "max_center": 0.0,
+        "max_sse_delta": 0.0,
+        "streams_verified": 3
+      },
+      {
+        "method": "spark-fused",
+        "trial": 2,
+        "max_center": 0.0,
+        "max_sse_delta": 0.0,
+        "streams_verified": 3
+      },
+      {
+        "method": "spark-independent",
+        "trial": 2,
+        "max_center": 0.0,
+        "max_sse_delta": 0.0,
+        "streams_verified": 3
+      },
+      {
+        "method": "spark-prefix",
+        "trial": 2,
+        "max_center": 0.0,
+        "max_sse_delta": 0.0,
+        "streams_verified": 3
+      },
+      {
+        "method": "spark-independent",
+        "trial": 3,
+        "max_center": 0.0,
+        "max_sse_delta": 0.0,
+        "streams_verified": 3
+      },
+      {
+        "method": "spark-prefix",
+        "trial": 3,
+        "max_center": 0.0,
+        "max_sse_delta": 0.0,
+        "streams_verified": 3
+      },
+      {
+        "method": "spark-fused",
+        "trial": 3,
+        "max_center": 0.0,
+        "max_sse_delta": 0.0,
+        "streams_verified": 3
+      }
+    ]
+  },
+  "timing": {
+    "spark-prefix": {
+      "seconds": 15.535865790000003,
+      "blocks_per_s": 8436.736115753996,
+      "trials": [
+        {
+          "group": "spark-prefix-1",
+          "seconds": 16.614676228000008,
+          "blocks": 131072,
+          "workers": 4,
+          "jobs": 69,
+          "tasks": 672,
+          "shuffle_written": 19728316,
+          "shuffle_read": 19728316
+        },
+        {
+          "group": "spark-prefix-2",
+          "seconds": 15.535865790000003,
+          "blocks": 131072,
+          "workers": 4,
+          "jobs": 69,
+          "tasks": 672,
+          "shuffle_written": 19728316,
+          "shuffle_read": 19728316
+        },
+        {
+          "group": "spark-prefix-3",
+          "seconds": 15.512342977999992,
+          "blocks": 131072,
+          "workers": 4,
+          "jobs": 69,
+          "tasks": 672,
+          "shuffle_written": 19728316,
+          "shuffle_read": 19728316
+        }
+      ]
+    },
+    "spark-fused": {
+      "seconds": 14.84452934400008,
+      "blocks_per_s": 8829.650099548437,
+      "trials": [
+        {
+          "group": "spark-fused-1",
+          "seconds": 14.95304433299998,
+          "blocks": 131072,
+          "workers": 4,
+          "jobs": 60,
+          "tasks": 600,
+          "shuffle_written": 19728316,
+          "shuffle_read": 19728316
+        },
+        {
+          "group": "spark-fused-2",
+          "seconds": 14.331430046999913,
+          "blocks": 131072,
+          "workers": 4,
+          "jobs": 60,
+          "tasks": 600,
+          "shuffle_written": 19728316,
+          "shuffle_read": 19728316
+        },
+        {
+          "group": "spark-fused-3",
+          "seconds": 14.84452934400008,
+          "blocks": 131072,
+          "workers": 4,
+          "jobs": 60,
+          "tasks": 600,
+          "shuffle_written": 19728316,
+          "shuffle_read": 19728316
+        }
+      ]
+    },
+    "spark-independent": {
+      "seconds": 36.97703438100007,
+      "blocks_per_s": 3544.6866465675466,
+      "trials": [
+        {
+          "group": "spark-independent-1",
+          "seconds": 37.00794862800001,
+          "blocks": 131072,
+          "workers": 4,
+          "jobs": 165,
+          "tasks": 1608,
+          "shuffle_written": 26926778,
+          "shuffle_read": 26926778
+        },
+        {
+          "group": "spark-independent-2",
+          "seconds": 36.75566770199998,
+          "blocks": 131072,
+          "workers": 4,
+          "jobs": 165,
+          "tasks": 1608,
+          "shuffle_written": 26926778,
+          "shuffle_read": 26926778
+        },
+        {
+          "group": "spark-independent-3",
+          "seconds": 36.97703438100007,
+          "blocks": 131072,
+          "workers": 4,
+          "jobs": 165,
+          "tasks": 1608,
+          "shuffle_written": 26926778,
+          "shuffle_read": 26926778
+        }
+      ]
+    }
+  }
+}

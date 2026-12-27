@@ -40,30 +40,52 @@ def materialize(rdd):
 class Spark:
     """Borrow a cached base RDD. Only own routed RDDs and their broadcasts."""
 
-    def __init__(self, base):
+    def __init__(self, base, *, fuse_moments=False):
         self.base = self.current = base
+        self.fuse_moments = fuse_moments
         self.routing = []
         self.workers = set()
+
+    def _reduce(self, rdd, bc, mode, parent=None):
+        stats = rdd.mapPartitions(
+            lambda it: partition(it, bc.value, mode, parent)
+        ).treeReduce(Stats.add)
+        self.workers.update(stats.workers)
+        return stats
 
     def aggregate(self, centers, mode, parent=None):
         bc = self.current.context.broadcast(centers)
         try:
-            stats = self.current.mapPartitions(
-                lambda it: partition(it, bc.value, mode, parent)
-            ).treeReduce(Stats.add)
-            self.workers.update(stats.workers)
-            return stats
+            return self._reduce(self.current, bc, mode, parent)
         finally:
             bc.destroy()
 
     def advance(self, centers):
-        bc = self.current.context.broadcast(centers)
-        # Descendants may recompute ancestors on cache eviction.
-        self.routing.append(bc)
+        """Materialize the next layer and optionally return its parent moments."""
         old = self.current
-        self.current = materialize(old.map(lambda b: route(b, bc.value)))
+        bc = old.context.broadcast(centers)
+        routed = old.map(lambda batch: route(batch, bc.value))
+        stats = None
+        try:
+            if self.fuse_moments:
+                # The reduction visits every partition, filling the cache just as
+                # count() would. Both routing and statistics use the same centers.
+                routed.persist(StorageLevel.MEMORY_AND_DISK)
+                stats = self._reduce(routed, bc, "moments")
+            else:
+                materialize(routed)
+        except BaseException:
+            routed.unpersist(blocking=True)
+            bc.destroy()
+            raise
+
+        # Keep the old cache until the action succeeds and retain broadcasts
+        # for lineage replay if Spark evicts a routed partition.
+        self.current = routed
+        self.routing.append(bc)
         if old is not self.base:
             old.unpersist(blocking=True)
+        return stats
 
     def __enter__(self):
         return self

@@ -1,6 +1,7 @@
 """CPU quantizers. Inputs are RGB blocks, sums and all distances use float64."""
 
 from dataclasses import dataclass
+from operator import index
 import os
 
 import numpy as np
@@ -158,22 +159,44 @@ def lloyd(engine, initial, n, rounds, tol=0.0, mode="flat"):
     return centers, history
 
 
-def train_tree(engine, k, n, rounds, tol=0.0, d=48):
+def _tree_depth(k):
+    k = index(k)
     if k < 2 or k & (k - 1):
         raise ValueError("K must be a power of two >= 2")
+    return k.bit_length() - 1
+
+
+def train_tree(engine, k, n, rounds, tol=0.0, d=48):
+    depth = _tree_depth(k)
     levels, history = [], []
     parents = np.zeros((1, d))
-    while len(parents) < k:
-        stats = engine.aggregate(parents, "moments")
+    stats = None
+    for layer in range(depth):
+        if stats is None:
+            stats = engine.aggregate(parents, "moments")
         if stats.counts.sum() != n:
             raise ArithmeticError("invalid parent counts")
         initial, degenerate = bisect(stats, parents)
         parents, trace = lloyd(engine, initial, n, rounds, tol, "split")
         levels.append(parents)
         history.append(dict(degenerate=degenerate, iterations=trace))
-        if len(parents) < k:
-            engine.advance(parents)
+        if layer + 1 < depth:
+            # A routed cache can collect the next layer's moments as it fills.
+            stats = engine.advance(parents)
     return levels, history
+
+
+def train_prefixes(engine, sizes, n, rounds, tol=0.0, d=48):
+    """Train once for all requested powers of two under identical settings.
+
+    K only controls when splitting stops. Each smaller tree is a prefix of the
+    deepest tree. Treat the shared center arrays and trace entries as read-only.
+    """
+    depths = {k: _tree_depth(k) for k in sizes}
+    if not depths:
+        raise ValueError("at least one codebook size is required")
+    levels, history = train_tree(engine, max(depths), n, rounds, tol, d)
+    return {k: (levels[:depth], history[:depth]) for k, depth in depths.items()}
 
 
 class Local:

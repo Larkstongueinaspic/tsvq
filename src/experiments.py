@@ -11,6 +11,7 @@ from PIL import Image, ImageDraw
 import pyspark
 
 from . import codec
+from .layer_bench import benchmark_layers
 from .measure import Timings
 from .spark import Spark, context, materialize
 from .vq import Local, Stats, bisect, greedy, lloyd, nearest, train_tree
@@ -228,7 +229,9 @@ def models(sc, timing, out, suite):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("suite", choices=["micro", "models", "scale", "stl", "large-k"])
+    parser.add_argument(
+        "suite", choices=["micro", "models", "scale", "stl", "large-k", "layers"]
+    )
     parser.add_argument("--cores", type=int, choices=[1, 2, 4, 8, 16], default=4)
     parser.add_argument("--root", type=Path, required=True)
     args = parser.parse_args()
@@ -255,6 +258,15 @@ def main():
             result = micro(sc, timing)
         elif args.suite == "scale":
             result = scaling(sc, timing)
+        elif args.suite == "layers":
+            base = materialize(codec.image_rdd(sc, TRAIN, N_TRAIN, 8, BATCH))
+            try:
+                rgb = codec.read_images(TEST, 0, N_TEST)
+                result = benchmark_layers(
+                    base, timing, out, N_TRAIN * 64, ROUNDS, rgb, BATCH
+                )
+            finally:
+                base.unpersist(blocking=True)
         else:
             result = models(sc, timing, out, args.suite)
     timing.add_events(out / "events")

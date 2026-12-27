@@ -1,6 +1,6 @@
 # 环境配置与复现指南
 
-本指南说明如何在任意 Linux 环境从零安装依赖、运行单元测试、复现全部 7 组基准实验以及使用独立脚本逐块校验码流。所有路径均以仓库根目录为基准。
+本指南介绍 Linux 环境准备、单元测试、8 组实验与独立码流复算。所有路径均以仓库根目录为基准。
 
 ---
 
@@ -42,7 +42,9 @@ uv pip install --python .venv/bin/python -r requirements.txt
 scripts/run -m unittest discover -s tests -v
 ```
 
-共 11 项测试，涵盖：
+共 15 项测试。
+
+- [`tests/test_layers.py`](../tests/test_layers.py) 验证多个 K 的前缀、提前收敛、缓存淘汰后重算和失败重试。
 - [`tests/test_cpu.py`](../tests/test_cpu.py)：逐坐标距离校验、平坦/树训练、空簇、退化纯色块、近常数与等距平局、码流损坏拦截；
 - [`tests/test_spark.py`](../tests/test_spark.py)：单机 `Local` 与 Spark 2/4 分区（含空分区）逐轮零误差对比；
 - [`tests/test_extended.py`](../tests/test_extended.py)：STL-10 列序读取、尾批、`uint16` 大码本编解码；
@@ -110,6 +112,15 @@ scripts/run -m src.diagnostics gpu \
 ```
 
 ---
+
+### 4.4 多档码本建树与换层缓存（B02）
+
+下载 CIFAR-10 后可独立运行。`layers` 使用同一份缓存依次测试分别建树、共享层前缀、共享层前缀并合并换层统计。三档码本的训练计时与逐块验证见 [B02](../evidence/B02/README.md)。
+
+```bash
+scripts/run -m src.experiments layers --cores 4 --root runs/repro-b02
+scripts/run scripts/verify.py runs/repro-b02
+```
 
 ## 5. 独立逐块码流复算
 
